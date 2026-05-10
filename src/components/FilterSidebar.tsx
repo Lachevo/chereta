@@ -7,13 +7,13 @@ import { getConditionLabel } from "@/lib/utils";
 
 interface FilterSidebarProps {
   selectedCategory?: string;
-  onCategoryChange: (slug: string | undefined) => void;
-  selectedCondition: ConditionFilter;
-  onConditionChange: (condition: ConditionFilter) => void;
-  sortBy: SortOption;
-  onSortChange: (sort: SortOption) => void;
-  priceRange: [number, number];
-  onPriceRangeChange: (range: [number, number]) => void;
+  onCategoryChange?: (slug: string | undefined) => void;
+  selectedCondition?: ConditionFilter;
+  onConditionChange?: (condition: ConditionFilter) => void;
+  sortBy?: SortOption;
+  onSortChange?: (sort: SortOption) => void;
+  priceRange?: [number, number];
+  onPriceRangeChange?: (range: [number, number]) => void;
 }
 
 const conditions: ConditionFilter[] = ["all", "new", "like-new", "good", "fair", "for-parts"];
@@ -27,13 +27,13 @@ const sortOptions: { value: SortOption; label: string }[] = [
 
 export default function FilterSidebar({
   selectedCategory,
-  onCategoryChange,
-  selectedCondition,
-  onConditionChange,
-  sortBy,
-  onSortChange,
-  priceRange,
-  onPriceRangeChange,
+  onCategoryChange = () => {},
+  selectedCondition = "all",
+  onConditionChange = () => {},
+  sortBy = "ending-soon",
+  onSortChange = () => {},
+  priceRange = [0, 1000000],
+  onPriceRangeChange = () => {},
 }: FilterSidebarProps) {
   const [showAllCats, setShowAllCats] = useState(false);
   const displayCats = showAllCats ? categories : categories.slice(0, 4);
