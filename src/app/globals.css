@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  /* Clean Light Theme based on Copart colors */
+  --background: #ffffff;
+  --foreground: #111827; /* Gray 900 */
+  --surface: #f3f4f6; /* Gray 100 */
+  --border: #e5e7eb; /* Gray 200 */
+  
+  --primary-blue: #0057FF;
+  --primary-navy: #0B1F5E;
+  --accent-yellow: #F5B72E;
+  
+  --text-muted: #6b7280; /* Gray 500 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-primary-blue: var(--primary-blue);
+  --color-primary-navy: var(--primary-navy);
+  --color-accent-yellow: var(--accent-yellow);
+  --color-text-muted: var(--text-muted);
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Clean, flat inputs */
+input, select, textarea {
+  @apply bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-blue/50 focus:border-primary-blue transition-colors;
+}
+
+/* Minimal animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Hide scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
