@@ -1,96 +1,77 @@
-"use client";
-
-import { use, useState, useMemo } from "react";
-import { getCategoryBySlug } from "@/data/categories";
-import { getProductsByCategory } from "@/data/products";
-import { ConditionFilter, SortOption } from "@/data/types";
 import ProductCard from "@/components/ProductCard";
 import FilterSidebar from "@/components/FilterSidebar";
+import { getCategoryBySlug } from "@/data/categories";
+import { getProducts } from "@/lib/data";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-export default function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
-  const category = getCategoryBySlug(slug);
-  const allProducts = getProductsByCategory(slug);
-
-  const [condition, setCondition] = useState<ConditionFilter>("all");
-  const [sortBy, setSortBy] = useState<SortOption>("ending-soon");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 0]);
-
-  const filtered = useMemo(() => {
-    let result = [...allProducts];
-    if (condition !== "all") {
-      result = result.filter((p) => p.condition === condition);
-    }
-    if (priceRange[0] > 0) result = result.filter((p) => p.currentBid >= priceRange[0]);
-    if (priceRange[1] > 0) result = result.filter((p) => p.currentBid <= priceRange[1]);
-    
-    switch (sortBy) {
-      case "ending-soon": result.sort((a, b) => new Date(a.endTime).getTime() - new Date(b.endTime).getTime()); break;
-      case "price-low": result.sort((a, b) => a.currentBid - b.currentBid); break;
-      case "price-high": result.sort((a, b) => b.currentBid - a.currentBid); break;
-      case "most-bids": result.sort((a, b) => b.bidCount - a.bidCount); break;
-      case "newest": result.reverse(); break;
-    }
-    return result;
-  }, [allProducts, condition, sortBy, priceRange]);
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const resolvedParams = await params;
+  const category = getCategoryBySlug(resolvedParams.slug);
 
   if (!category) {
-    return (
-      <div className="max-w-6xl mx-auto px-6 py-32 text-center">
-        <h1 className="text-2xl font-semibold mb-4">Category Not Found</h1>
-        <Link href="/" className="text-sm font-medium text-text-muted hover:text-foreground">← Back to Home</Link>
-      </div>
-    );
+    notFound();
   }
 
-  return (
-    <div className="max-w-6xl mx-auto px-6 py-12">
-      <nav className="flex items-center gap-2 text-sm text-text-muted mb-8">
-        <Link href="/" className="hover:text-foreground">Home</Link>
-        <span>/</span>
-        <span className="text-foreground font-medium">{category.name}</span>
-      </nav>
+  const allProducts = await getProducts();
+  const categoryProducts = allProducts.filter((p) => p.categorySlug === category.slug);
 
-      <div className="mb-12">
-        <h1 className="text-4xl font-bold tracking-tight mb-4">{category.name}</h1>
-        <p className="text-text-muted max-w-2xl">{category.description}</p>
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-8 lg:py-12">
+      {/* Category Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 bg-surface p-8 rounded-2xl border border-border shadow-sm">
+        <div className="flex items-center gap-6">
+          <div className="w-20 h-20 rounded-xl bg-white border border-border flex items-center justify-center text-4xl shadow-sm">
+            {category.icon}
+          </div>
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <Link href="/search" className="text-sm text-text-muted hover:text-primary-blue transition-colors">Categories</Link>
+              <span className="text-text-muted">/</span>
+              <span className="text-sm font-medium text-primary-blue">{category.name}</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">{category.name}</h1>
+            <p className="text-text-muted max-w-2xl text-lg">{category.description}</p>
+          </div>
+        </div>
+        <div className="hidden md:block text-right">
+          <div className="text-3xl font-bold text-foreground">{categoryProducts.length}</div>
+          <div className="text-sm text-text-muted font-medium uppercase tracking-wider">Active Auctions</div>
+        </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-12 border-t border-border pt-8">
-        <aside className="w-full md:w-64 flex-shrink-0">
-          <FilterSidebar
-            selectedCategory={slug}
-            onCategoryChange={() => {}}
-            selectedCondition={condition}
-            onConditionChange={setCondition}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            priceRange={priceRange}
-            onPriceRangeChange={setPriceRange}
-          />
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-10">
+        <aside className="w-full lg:w-72 flex-shrink-0">
+          <FilterSidebar />
         </aside>
 
-        <div className="flex-1">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-sm font-medium">{filtered.length} items</h2>
-          </div>
-          
-          {filtered.length === 0 ? (
-            <div className="py-24 text-center border border-border rounded-lg bg-surface">
-              <p className="text-text-muted mb-4">No items match your filters.</p>
-              <button onClick={() => { setCondition("all"); setPriceRange([0, 0]); }} className="text-sm font-medium hover:underline underline-offset-2">
-                Clear filters
-              </button>
+        <main className="flex-1">
+          {categoryProducts.length === 0 ? (
+            <div className="py-24 text-center bg-surface border border-border rounded-xl">
+              <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mx-auto mb-4 border border-border">
+                <span className="text-2xl">{category.icon}</span>
+              </div>
+              <h3 className="text-lg font-medium text-foreground mb-2">No items in {category.name}</h3>
+              <p className="text-text-muted mb-6">Be the first to list an item in this category!</p>
+              <Link
+                href="/sell"
+                className="inline-block px-6 py-2.5 bg-primary-blue text-white font-medium rounded hover:bg-blue-600 transition-colors"
+              >
+                Sell an Item
+              </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map((product) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {categoryProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );
